@@ -18,4 +18,14 @@ dropdown, so a new tab opens straight into an SSH or WinRM session.
 - Nothing secret is ever in this repo or in the exe.
 
 ## Status
-Design stage. See `docs/DESIGN.md`.
+Working: the window (add, edit, delete, test, push key, key/password mode, Windows Terminal update), `perch connect`
+for SSH and WinRM, and the command line (`perch help`). Not yet signed, so Windows SmartScreen will warn.
+Design notes: `docs/DESIGN.md`.
+
+## Build
+```
+dotnet test
+dotnet publish src/Perch.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o dist
+```
+Works on Windows and on Linux (cross-build). `perch selftest-ui [file.png]` builds the window with sample data, runs a
+scripted check of the form and optionally renders it to a PNG, so the layout can be checked without a screen.

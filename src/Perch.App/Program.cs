@@ -29,13 +29,34 @@ static class Program
                 case "add": return Add(store, creds, args.Skip(1).ToArray());
                 case "test" when args.Length >= 2: return TestCmd(store, creds, string.Join(" ", args.Skip(1))).GetAwaiter().GetResult();
                 case "update-terminal": Console.WriteLine(TerminalFragment.Write(store.Load(), Environment.ProcessPath!)); return 0;
+                case "selftest-ui": return SelfTest(args.Length > 1 ? args[1] : null);
                 case "help": case "--help": case "-h": Usage(); return 0;
                 default: Usage(); return 2;
             }
         }
         FreeConsole(); // double-clicked: no console window behind the form
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form { Text = "Perch" });
+        Application.Run(new MainForm(store, creds));
+        return 0;
+    }
+
+    /// <summary>Builds the window with sample data (a private temporary server list), renders it to a PNG and closes. For checking the layout without a screen.</summary>
+    static int SelfTest(string? png)
+    {
+        ApplicationConfiguration.Initialize();
+        var tmp = Path.Combine(Path.GetTempPath(), "perch-selftest-" + Guid.NewGuid() + ".json");
+        var store = new ServerStore(tmp);
+        store.Save(new[] {
+            new Server { Name = "rangelinux", Address = "10.10.20.45", User = "labuser" },
+            new Server { Name = "srv16", Address = "10.10.20.99", User = "forge", Protocol = Protocol.WinRm },
+            new Server { Name = "webhost", Address = "192.168.1.20", User = "root", Mode = AuthMode.Key, KeyPath = @"C:\Users\me\.ssh\id_ed25519" } });
+        using var f = new MainForm(store, new MemoryCredentialStore());
+        f.Show(); Application.DoEvents(); Application.DoEvents();
+        f.SelectFirst(); Application.DoEvents();
+        var problems = f.SelfCheck(); foreach (var p in problems) Console.WriteLine("PROBLEM: " + p); Console.WriteLine(problems.Count == 0 ? "form checks: all passed" : "form checks: " + problems.Count + " failed");
+        Console.WriteLine("window created: " + f.Text + " " + f.Width + "x" + f.Height);
+        if (png != null) { using var bmp = new System.Drawing.Bitmap(f.Width, f.Height); f.DrawToBitmap(bmp, new System.Drawing.Rectangle(0, 0, f.Width, f.Height)); bmp.Save(png); Console.WriteLine("saved " + png); }
+        File.Delete(tmp);
         return 0;
     }
 

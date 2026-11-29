@@ -1,0 +1,38 @@
+name: build
+on:
+  push:
+    tags: ['v*']
+    branches: [ci-build]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - name: Test
+        run: dotnet test -c Release
+      - name: Publish perch.exe
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v'); if ($v -notmatch '^\d+\.\d+\.\d+$') { $v = '0.0.0' }
+          dotnet publish src/Perch.App -c Release -r win-x64 --self-contained `
+            -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:Version=$v -o dist
+          Get-ChildItem dist | Where-Object { $_.Name -ne 'perch.exe' } | Remove-Item -Force
+          Get-FileHash dist\perch.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  perch.exe" } | Set-Content dist\perch.exe.sha256
+      - uses: actions/upload-artifact@v4
+        with: { name: perch, path: dist/* }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: perch, path: dist }
+      - uses: softprops/action-gh-release@v2
+        with: { files: dist/*, generate_release_notes: true }
