@@ -61,3 +61,16 @@ public class CoreTests
         var c = new MemoryCredentialStore(); c.Set("x", "pw"); Assert.Equal("pw", c.Get("x")); c.Delete("x"); Assert.Null(c.Get("x"));
     }
 }
+
+public class WinRmTests
+{
+    [Fact] public void Script_never_contains_the_password_and_quotes_names()
+    {
+        var s = new Server { Name = "w", Address = "10.0.0.9", User = "o'brien", Protocol = Protocol.WinRm };
+        var t = WinRmSession.Script(s);
+        Assert.Contains("'o''brien'", t);
+        Assert.Contains("$env:" + WinRmSession.SecretVar, t);
+        Assert.Contains("Enter-PSSession", t); Assert.Contains("-Port 5985", t);
+    }
+    [Fact] public void Arguments_are_encoded() => Assert.Contains("-EncodedCommand", WinRmSession.PowerShellArgs(new Server { Name = "w", Address = "h", User = "u" }));
+}

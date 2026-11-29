@@ -45,6 +45,7 @@ public static class SshRunner
     /// <summary>Checks that the saved credential logs in.</summary>
     public static async Task<(bool Ok, string Message)> TestAsync(Server s, string? password, string askpassProgram, string sshExe = "ssh")
     {
+        if (s.Mode == AuthMode.Password && string.IsNullOrEmpty(password)) return (false, "No password is saved for this server.");
         var r = await RunAsync(s, s.Mode == AuthMode.Password ? password : null, askpassProgram, "echo perch-ok", 30, sshExe);
         if (r.Ok && r.Output.Contains("perch-ok")) return (true, "Login works.");
         return (false, Friendly(r));
