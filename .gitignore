@@ -1,0 +1,11 @@
+bin/
+obj/
+dist/
+publish/
+*.user
+.vs/
+*.log
+.env
+*.key
+*.pem
+id_*
