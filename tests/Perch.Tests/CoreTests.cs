@@ -56,6 +56,12 @@ public class CoreTests
         Assert.Equal(TerminalFragment.ProfileGuid("A"), TerminalFragment.ProfileGuid("a"));
     }
 
+    [Fact] public void Fragment_profiles_carry_the_icon()
+    {
+        var j = JsonNode.Parse(TerminalFragment.Build(new[] { Ssh("a") }, @"C:\Perch\perch.exe", @"C:\Perch\perch.ico"))!;
+        Assert.Equal(@"C:\Perch\perch.ico", (string)j["profiles"]![0]!["icon"]!);
+    }
+
     [Fact] public void Memory_credentials_work()
     {
         var c = new MemoryCredentialStore(); c.Set("x", "pw"); Assert.Equal("pw", c.Get("x")); c.Delete("x"); Assert.Null(c.Get("x"));

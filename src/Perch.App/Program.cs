@@ -54,7 +54,7 @@ static class Program
         f.Show(); Application.DoEvents(); Application.DoEvents();
         f.SelectFirst(); Application.DoEvents();
         var problems = f.SelfCheck(); foreach (var p in problems) Console.WriteLine("PROBLEM: " + p); Console.WriteLine(problems.Count == 0 ? "form checks: all passed" : "form checks: " + problems.Count + " failed");
-        Console.WriteLine("window created: " + f.Text + " " + f.Width + "x" + f.Height);
+        Console.WriteLine("window icon: " + (f.Icon != null ? f.Icon.Width + "x" + f.Icon.Height : "none")); Console.WriteLine("window created: " + f.Text + " " + f.Width + "x" + f.Height);
         if (png != null) { using var bmp = new System.Drawing.Bitmap(f.Width, f.Height); f.DrawToBitmap(bmp, new System.Drawing.Rectangle(0, 0, f.Width, f.Height)); bmp.Save(png); Console.WriteLine("saved " + png); }
         File.Delete(tmp);
         return 0;

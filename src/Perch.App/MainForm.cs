@@ -27,6 +27,7 @@ sealed class MainForm : Form
         _store = store; _creds = creds;
         Text = "Perch"; MinimumSize = new Size(760, 480); Size = new Size(900, 560); StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Segoe UI", 9.5f);
+        using (var ico = typeof(MainForm).Assembly.GetManifestResourceStream("perch.ico")) if (ico != null) Icon = new Icon(ico);
         _protocol.Items.AddRange(new object[] { "SSH", "WinRM" }); _protocol.SelectedIndex = 0;
 
         var left = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(10) };
@@ -219,7 +220,9 @@ sealed class MainForm : Form
     {
         try
         {
-            var file = TerminalFragment.Write(_store.Load(), Environment.ProcessPath!);
+            var iconFile = Path.Combine(Path.GetDirectoryName(_store.Path_)!, "perch.ico"); // Windows Terminal needs the icon as a file
+            using (var ico = typeof(MainForm).Assembly.GetManifestResourceStream("perch.ico")) if (ico != null) { Directory.CreateDirectory(Path.GetDirectoryName(iconFile)!); using var o = File.Create(iconFile); ico.CopyTo(o); }
+            var file = TerminalFragment.Write(_store.Load(), Environment.ProcessPath!, null, iconFile);
             Say($"Written {file}. Reopen Windows Terminal to see the servers in the dropdown.");
         }
         catch (Exception e) { Say(e.Message, true); }

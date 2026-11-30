@@ -8,7 +8,11 @@
     <AssemblyName>perch</AssemblyName>
     <RootNamespace>Perch.App</RootNamespace>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationIcon>perch.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="perch.ico" LogicalName="perch.ico" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Perch.Core\Perch.Core.csproj" />
   </ItemGroup>

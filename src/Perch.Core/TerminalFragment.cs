@@ -15,19 +15,21 @@ public static class TerminalFragment
         return new Guid(g);
     }
 
-    public static string Build(IEnumerable<Server> servers, string perchExe)
+    public static string Build(IEnumerable<Server> servers, string perchExe, string? iconPath = null)
     {
         var profiles = new JsonArray();
         foreach (var s in servers.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
         {
-            profiles.Add(new JsonObject
+            var profile = new JsonObject
             {
                 ["guid"] = "{" + ProfileGuid(s.Name) + "}",
                 ["name"] = (s.Protocol == Protocol.Ssh ? "SSH to " : "WinRM to ") + s.Name,
                 ["commandline"] = $"\"{perchExe}\" connect \"{s.Name}\"",
                 ["tabTitle"] = s.Name,
                 ["hidden"] = false,
-            });
+            };
+            if (!string.IsNullOrEmpty(iconPath)) profile["icon"] = iconPath;
+            profiles.Add(profile);
         }
         return new JsonObject { ["profiles"] = profiles }.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
     }
@@ -35,12 +37,12 @@ public static class TerminalFragment
     public static string DefaultFolder() =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "Windows Terminal", "Fragments", "Perch");
 
-    public static string Write(IEnumerable<Server> servers, string perchExe, string? folder = null)
+    public static string Write(IEnumerable<Server> servers, string perchExe, string? folder = null, string? iconPath = null)
     {
         folder ??= DefaultFolder();
         Directory.CreateDirectory(folder);
         var file = Path.Combine(folder, "perch.json");
-        File.WriteAllText(file, Build(servers, perchExe));
+        File.WriteAllText(file, Build(servers, perchExe, iconPath));
         return file;
     }
 }
